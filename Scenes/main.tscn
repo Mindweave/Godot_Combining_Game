@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://bxkqbkq2wjyde"]
+
+[ext_resource type="Script" uid="uid://dho2ika1monsi" path="res://Scripts/main.gd" id="1_jjgbg"]
+[ext_resource type="PackedScene" uid="uid://1jdfa2negm82" path="res://Scenes/number_ball.tscn" id="2_bo1nx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lfxu0"]
+size = Vector2(20, 600)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hjb8m"]
+size = Vector2(420, 20)
+
+[node name="Main" type="Node2D" unique_id=1726600713]
+script = ExtResource("1_jjgbg")
+number_ball_scene = ExtResource("2_bo1nx")
+
+[node name="Enclosure" type="StaticBody2D" parent="." unique_id=1487307857]
+
+[node name="LeftWall" type="CollisionShape2D" parent="Enclosure" unique_id=679717119]
+position = Vector2(300, 400)
+shape = SubResource("RectangleShape2D_lfxu0")
+
+[node name="LeftWallVisual" type="ColorRect" parent="Enclosure/LeftWall" unique_id=371141923]
+offset_left = -10.0
+offset_top = -300.0
+offset_right = 10.0
+offset_bottom = 300.0
+
+[node name="RightWall" type="CollisionShape2D" parent="Enclosure" unique_id=617002220]
+position = Vector2(700, 400)
+shape = SubResource("RectangleShape2D_lfxu0")
+
+[node name="RightWallVisual" type="ColorRect" parent="Enclosure/RightWall" unique_id=1588228146]
+offset_left = -10.0
+offset_top = -300.0
+offset_right = 10.0
+offset_bottom = 300.0
+
+[node name="BottomWall" type="CollisionShape2D" parent="Enclosure" unique_id=1160555851]
+position = Vector2(500, 700)
+shape = SubResource("RectangleShape2D_hjb8m")
+
+[node name="BottomWallVisual" type="ColorRect" parent="Enclosure/BottomWall" unique_id=441472571]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -10.0
+offset_right = 210.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2

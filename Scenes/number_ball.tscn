@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://1jdfa2negm82"]
+
+[ext_resource type="Script" uid="uid://dh8lrhjbhalsy" path="res://Scripts/number_ball.gd" id="1_oilnd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hjb8m"]
+radius = 24.0
+
+[node name="NumberBall" type="RigidBody2D" unique_id=431145620]
+contact_monitor = true
+max_contacts_reported = 100
+script = ExtResource("1_oilnd")
+ball_value = 4
+font_scale = 0.9
+
+[node name="BallNumber" type="Label" parent="." unique_id=1873485913]
+z_index = 2
+offset_left = -24.0
+offset_top = -12.0
+offset_right = 16.0
+offset_bottom = 11.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_colors/font_outline_color = Color(0.06666667, 0.28627452, 1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 3
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BallVisual" type="Polygon2D" parent="." unique_id=1389884300]
+color = Color(0.41749784, 0.5514816, 0.25375944, 1)
+polygon = PackedVector2Array(326.39996, -58.799995)
+uv = PackedVector2Array(326.39996, -58.799995)
+
+[node name="BallCollision" type="CollisionShape2D" parent="." unique_id=757028232]
+shape = SubResource("CircleShape2D_hjb8m")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
