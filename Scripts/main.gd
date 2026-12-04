@@ -12,7 +12,7 @@ extends Node2D
 @export var min_ball_radius: float = 20.0
 @export var max_ball_radius: float = 45.0
 
-# Drop area configuration
+# Drop area range configuration
 @export var drop_left_limit: float = 300.0
 @export var drop_right_limit: float = 700.0
 @export var drop_height: float = 100.0
