@@ -10,7 +10,11 @@ signal merge_requested(ball_a: NumberBall, ball_b: NumberBall)
 
 @export var ball_value: int = 1
 @export var base_radius: float = 24.0
+@export var radius_exponent: float = 0.35
 @export var is_preview: bool = false
+
+@export var base_mass: float = 1.0
+@export var mass_per_value: float = 0.5
 
 ## Color control (affects merging by color)
 enum BallColor {
@@ -54,6 +58,8 @@ func _ready() -> void:
 # --------------------------------------------------
 # BALL APPEARANCE AND SIZE
 # --------------------------------------------------
+func update_ball_mass() -> void:
+	mass = base_mass + (ball_value - 1) * mass_per_value
 
 func update_ball() -> void:
 	# Preview logic vs actual ball falling
@@ -72,9 +78,12 @@ func update_ball() -> void:
 	
 	# Prevent invalid ball values.
 	ball_value = max(1, ball_value)
+	
+	# Calculate the ball's weight
+	update_ball_mass()
 
-	# Calculate the ball's radius.
-	var ball_radius: float = base_radius * sqrt(float(ball_value))
+	# Calculate the ball's radius with power scaling.
+	var ball_radius: float = base_radius * pow(float(ball_value), radius_exponent)
 
 	# Update the existing collision shape.
 	var circle := ball_collision.shape as CircleShape2D
@@ -171,8 +180,8 @@ func _on_body_entered(body: Node) -> void:
 	if is_merging or other_ball.is_merging:
 		print("DEBUG 3. Rejected: One ball is already merging")
 		return
-	# Only allow balls of the same color to merge.
-	if ball_color != other_ball.ball_color:
+	# Only allow balls of the same number to merge.
+	if ball_value != other_ball.ball_value:
 		print("DEBUG 4. Rejected: Colors do not match ",ball_color," != ",other_ball.ball_color)
 		return
 	# this is reached if the return conditions above are not met
@@ -181,8 +190,12 @@ func _on_body_entered(body: Node) -> void:
 	merge_requested.emit(self, other_ball)
 	print("DEBUG 6. Merge request emitted!")
 
+func get_value_exponent() -> int:
+	return int(round(log(float(ball_value)) / log(2.0)))
+
 func get_ball_color() -> Color:
-	match ball_color:
+	
+	match get_value_exponent(): #number's exponent
 		BallColor.RED:
 			return Color.RED
 		BallColor.BLUE:

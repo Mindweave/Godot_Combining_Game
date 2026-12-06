@@ -9,7 +9,7 @@ radius = 24.0
 contact_monitor = true
 max_contacts_reported = 100
 script = ExtResource("1_oilnd")
-ball_value = 4
+ball_value = 9
 font_scale = 0.9
 
 [node name="BallNumber" type="Label" parent="." unique_id=1873485913]

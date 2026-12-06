@@ -3,7 +3,7 @@ extends Node2D
 
 @export var number_ball_scene: PackedScene
 
-@export var starting_ball_count: int = 5
+@export var max_starting_ball_count: int = 12
 
 # Ball randomization configuration
 @export var min_ball_number: int = 1
@@ -19,7 +19,6 @@ extends Node2D
 
 # For generating the preview ball to drop
 var current_ball_value: int = 1
-var current_ball_color: int = 1
 var drop_preview: RigidBody2D
 
 
@@ -53,19 +52,14 @@ func update_drop_preview() -> void:
 		drop_height
 	)
 
+func get_random_power_of_two() -> int:
+	return 1 << randi_range(0, 4)
+
 func select_next_ball() -> void:
-	var next_ball_number = randi_range(
-		min_ball_number,
-		max_ball_number
-	)
-	
-	var next_ball_color = randi_range(
-	0, NumberBall.BallColor.size()
-)
+	var next_ball_number = get_random_power_of_two()
 
 	if is_instance_valid(drop_preview):
 		drop_preview.ball_value = next_ball_number
-		drop_preview.ball_color = next_ball_color
 		drop_preview.update_ball()
 		
 func drop_ball() -> void:
@@ -80,7 +74,6 @@ func drop_ball() -> void:
 
 
 	new_ball.ball_value = drop_preview.ball_value
-	new_ball.ball_color = drop_preview.ball_color
 	new_ball.is_preview = false
 
 	add_child(new_ball)
@@ -98,7 +91,8 @@ func _process(_delta: float) -> void:
 	update_drop_preview()
 
 func spawn_starting_balls() -> void:
-	for i in range(starting_ball_count):
+	var count_of_starting_balls = randi_range(1,max_starting_ball_count)
+	for i in range(count_of_starting_balls):
 		spawn_random_ball()
 func _on_merge_requested(ball_a: NumberBall, ball_b: NumberBall) -> void:
 	print("DEBUG _on_merge_requested(): started function")
@@ -125,7 +119,6 @@ func _on_merge_requested(ball_a: NumberBall, ball_b: NumberBall) -> void:
 	var new_ball = number_ball_scene.instantiate()
 
 	new_ball.ball_value = combined_value
-	new_ball.ball_color = ball_a.ball_color
 	
 	# Connect the replacement ball's signal.
 	new_ball.merge_requested.connect(_on_merge_requested,
@@ -143,15 +136,10 @@ func spawn_random_ball() -> void:
 	new_ball.merge_requested.connect(_on_merge_requested,CONNECT_DEFERRED)
 
 	# Generate random characteristics.
-	var random_number = randi_range(min_ball_number, max_ball_number)
-	var random_radius = randf_range(min_ball_radius, max_ball_radius)
-
+	var random_number = 1#randi_range(min_ball_number, mfax_ball_number)
+	
 	# Assign the characteristics.
 	new_ball.ball_value = random_number
-	new_ball.base_radius = random_radius
-	new_ball.ball_color = randi_range(
-	0, NumberBall.BallColor.size()
-)
 
 	# Add the ball to the Main scene.
 	add_child(new_ball)
