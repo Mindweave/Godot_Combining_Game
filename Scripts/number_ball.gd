@@ -14,8 +14,8 @@ signal merge_requested(ball_a: NumberBall, ball_b: NumberBall)
 @export var radius_exponent: float = 0.35
 @export var is_preview: bool = false
 
-@export var base_mass: float = 1.0
-@export var mass_per_value: float = 0.8
+@export var base_mass: float = 3.0
+@export var mass_per_value: float = 0.08
 
 ## Color control (affects merging by color)
 enum BallColor {

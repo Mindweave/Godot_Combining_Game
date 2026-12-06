@@ -3,14 +3,10 @@ extends Node2D
 
 @export var number_ball_scene: PackedScene
 
+# Ball randomization configuration
+@export var min_starting_ball_count: int = 4
 @export var max_starting_ball_count: int = 12
 
-# Ball randomization configuration
-@export var min_ball_number: int = 1
-@export var max_ball_number: int = 4
-
-@export var min_ball_radius: float = 20.0
-@export var max_ball_radius: float = 45.0
 
 # Drop area range configuration
 @export var drop_left_limit: float = 300.0
@@ -91,7 +87,7 @@ func _process(_delta: float) -> void:
 	update_drop_preview()
 
 func spawn_starting_balls() -> void:
-	var count_of_starting_balls = randi_range(1,max_starting_ball_count)
+	var count_of_starting_balls = randi_range(min_starting_ball_count,max_starting_ball_count)
 	for i in range(count_of_starting_balls):
 		spawn_random_ball()
 func _on_merge_requested(ball_a: NumberBall, ball_b: NumberBall) -> void:
