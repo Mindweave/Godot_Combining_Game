@@ -14,7 +14,7 @@ signal merge_requested(ball_a: NumberBall, ball_b: NumberBall)
 @export var is_preview: bool = false
 
 @export var base_mass: float = 1.0
-@export var mass_per_value: float = 0.5
+@export var mass_per_value: float = 0.8
 
 ## Color control (affects merging by color)
 enum BallColor {
@@ -59,7 +59,7 @@ func _ready() -> void:
 # BALL APPEARANCE AND SIZE
 # --------------------------------------------------
 func update_ball_mass() -> void:
-	mass = base_mass + (ball_value - 1) * mass_per_value
+	mass = base_mass + (ball_value * mass_per_value)
 
 func update_ball() -> void:
 	# Preview logic vs actual ball falling
