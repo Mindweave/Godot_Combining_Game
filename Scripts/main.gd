@@ -43,8 +43,8 @@ func update_drop_preview() -> void:
 
 	var drop_x := clampf(
 		mouse_position.x,
-		drop_left_limit,
-		drop_right_limit
+		drop_left_limit+drop_preview.ball_radius+9,
+		drop_right_limit-drop_preview.ball_radius-9
 	)
 
 	drop_preview.global_position = Vector2(

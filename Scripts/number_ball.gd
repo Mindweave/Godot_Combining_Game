@@ -10,6 +10,7 @@ signal merge_requested(ball_a: NumberBall, ball_b: NumberBall)
 
 @export var ball_value: int = 1
 @export var base_radius: float = 24.0
+@export var ball_radius: float = 1
 @export var radius_exponent: float = 0.35
 @export var is_preview: bool = false
 
@@ -83,7 +84,7 @@ func update_ball() -> void:
 	update_ball_mass()
 
 	# Calculate the ball's radius with power scaling.
-	var ball_radius: float = base_radius * pow(float(ball_value), radius_exponent)
+	ball_radius = base_radius * pow(float(ball_value), radius_exponent)
 
 	# Update the existing collision shape.
 	var circle := ball_collision.shape as CircleShape2D
