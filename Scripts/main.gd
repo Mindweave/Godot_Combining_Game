@@ -3,6 +3,7 @@ extends Node2D
 
 @export var number_ball_scene: PackedScene
 
+
 # Ball randomization configuration
 @export var min_starting_ball_count: int = 4
 @export var max_starting_ball_count: int = 12
@@ -12,13 +13,18 @@ extends Node2D
 @export var drop_left_limit: float = 300.0
 @export var drop_right_limit: float = 700.0
 @export var drop_height: float = 100.0
+var enclosure_x_offset = 0
+var enclosure_y_offset = 0
 
 # For generating the preview ball to drop
 var current_ball_value: int = 1
 var drop_preview: RigidBody2D
+var dropping_ball: bool = false
 
 #Game State
 var game_over: bool = false
+var mouse_position : Vector2
+var use_touch_input: bool = false
 
 #Game State Signals
 signal game_failed
@@ -26,9 +32,20 @@ signal game_failed
 
 func _ready() -> void:
 	randomize()
+	use_touch_input = DisplayServer.is_touchscreen_available()
+	#Trigger this at the start and when game dimensions change
+	update_failure_detector()
+	update_game_ui_position()
+	update_enclosure_position()
+	get_viewport().size_changed.connect(update_failure_detector)
+	get_viewport().size_changed.connect(update_enclosure_position)
+	get_viewport().size_changed.connect(update_game_ui_position)
+	
+	
 	spawn_starting_balls()
 	select_next_ball()
 	create_drop_preview()
+	
 	#Trigger this function when the game failed signal is emitted
 	game_failed.connect(_on_game_failed)
 	
@@ -44,18 +61,19 @@ func create_drop_preview() -> void:
 	
 func update_drop_preview() -> void:
 	if not game_over:
-		var mouse_position := get_global_mouse_position()
+		#mouse_position = get_global_mouse_position()
 
 		var drop_x := clampf(
 			mouse_position.x,
-			drop_left_limit+drop_preview.ball_radius+9,
-			drop_right_limit-drop_preview.ball_radius-9
+			drop_left_limit+enclosure_x_offset+(drop_preview.ball_radius+9),
+			drop_right_limit+enclosure_x_offset-(drop_preview.ball_radius-9)
 		)
 
 		drop_preview.global_position = Vector2(
 			drop_x,
 			drop_height
 		)
+		
 
 func get_random_power_of_two() -> int:
 	return 1 << randi_range(0, 4)
@@ -68,6 +86,7 @@ func select_next_ball() -> void:
 		drop_preview.update_ball()
 		
 func drop_ball() -> void:
+	dropping_ball = true
 	if number_ball_scene == null:
 		push_error("Number ball scene has not been assigned!")
 		return
@@ -86,15 +105,41 @@ func drop_ball() -> void:
 	new_ball.global_position = drop_preview.global_position
 
 	select_next_ball()
+	dropping_ball = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			drop_ball()
-			
-func _process(_delta: float) -> void:
-	update_drop_preview()
 
+	# Touchscreen
+	if event is InputEventScreenTouch:
+		mouse_position = (
+			get_viewport().get_canvas_transform().affine_inverse()
+			* event.position
+		)
+		update_drop_preview()
+
+		#if not event.pressed and not dropping_ball:
+			#drop_ball()
+
+	elif event is InputEventScreenDrag:
+		mouse_position = (
+			get_viewport().get_canvas_transform().affine_inverse()
+			* event.position
+		)
+		update_drop_preview()
+
+	# Mouse - ignore touchscreen-generated mouse events
+	elif event is InputEventMouseMotion:
+		mouse_position = get_global_mouse_position()
+		update_drop_preview()
+
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			mouse_position = get_global_mouse_position()
+			update_drop_preview()
+			if not dropping_ball: 
+				drop_ball()
+
+			
 func spawn_starting_balls() -> void:
 	var count_of_starting_balls = randi_range(min_starting_ball_count,max_starting_ball_count)
 	for i in range(count_of_starting_balls):
@@ -150,12 +195,82 @@ func spawn_random_ball() -> void:
 	add_child(new_ball)
 
 	# Give the ball a random starting position.
-	var spawn_x = randf_range(310.0, 600.0)
+	var spawn_x = randf_range(enclosure_x_offset+310.0, enclosure_x_offset+600.0)
 	var spawn_y = randf_range(-700.0, 200.0)
 	new_ball.position = Vector2(spawn_x, spawn_y)
 
 	# Update the ball's appearance and collision shape.
 	new_ball.update_ball()
+
+#Game Window Sizing
+func update_enclosure_position() -> void:
+	print("Updating enclosure position...")
+	var enclosure_object: StaticBody2D = $Enclosure
+	var viewport_size: Vector2 = get_viewport_rect().size
+	enclosure_x_offset = (viewport_size.x / 2.0) - 400
+	enclosure_y_offset = (viewport_size.y /2) - 400
+
+	enclosure_object.global_position = Vector2(
+		enclosure_x_offset,
+		enclosure_y_offset
+	)
+	
+func update_game_ui_position() -> void:
+	print("Updating game ui position...")
+	var game_over_overlay_rect: ColorRect = $GameUI/GameOverOverlayRect
+	var game_over_label: Label = $GameUI/GameOverLabel
+	var game_over_restart_button: Button = $GameUI/GameOverRestartButton
+	
+	var viewport_size: Vector2 = get_viewport_rect().size
+
+	game_over_overlay_rect.global_position = Vector2(
+		0,
+		0
+	)
+	game_over_overlay_rect.size = Vector2(
+		viewport_size.x, 
+		viewport_size.y 
+		)
+	
+	game_over_label.global_position = Vector2(
+		(viewport_size.x / 2.0) - (game_over_label.size.x/2),
+		(viewport_size.y / 2.0)
+	)
+	
+	game_over_restart_button.global_position = Vector2(
+		(viewport_size.x / 2.0) - (game_over_label.size.x/2),
+		(viewport_size.y / 2.0) + game_over_label.size.y
+	)
+	
+func update_failure_detector() -> void:
+	print("Updating failure detector...")
+	var failure_detector: Area2D = $FailureDetector
+	var failure_collider: CollisionShape2D = $FailureDetector/FailureCollider
+
+	var failure_detector_height: float = 100.0
+	var failure_detector_offset: float = 0.0
+
+	var viewport_size: Vector2 = get_viewport_rect().size
+
+	var rectangle: RectangleShape2D = failure_collider.shape as RectangleShape2D
+
+	if rectangle == null:
+		push_error("FailureCollider must use a RectangleShape2D.")
+		return
+
+	rectangle.size = Vector2(
+		viewport_size.x,
+		failure_detector_height
+	)
+
+	failure_detector.global_position = Vector2(
+		viewport_size.x / 2.0,
+		viewport_size.y + failure_detector_offset
+	)
+
+	print("Viewport size: ", viewport_size)
+	print("Detector global position: ", failure_detector.global_position)
+	print("Detector collision size: ", rectangle.size)
 
 #Game State
 func _on_game_failed() -> void:
@@ -166,6 +281,7 @@ func _on_game_failed() -> void:
 
 	$GameUI/GameOverLabel.visible = true
 	$GameUI/GameOverOverlayRect.visible = true
+	$GameUI/GameOverRestartButton.visible = true
 
 	print("Game Over!")
 func _on_failure_detector_body_entered(body: Node2D) -> void:
