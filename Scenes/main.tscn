@@ -9,6 +9,9 @@ size = Vector2(20, 600)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hjb8m"]
 size = Vector2(420, 20)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g2mn5"]
+size = Vector2(1000, 30)
+
 [node name="Main" type="Node2D" unique_id=1726600713]
 script = ExtResource("1_jjgbg")
 number_ball_scene = ExtResource("2_bo1nx")
@@ -51,3 +54,48 @@ offset_right = 210.0
 offset_bottom = 10.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="FailureDetector" type="Area2D" parent="." unique_id=578631268]
+position = Vector2(500, 800)
+
+[node name="FailureCollider" type="CollisionShape2D" parent="FailureDetector" unique_id=1863952383]
+shape = SubResource("RectangleShape2D_g2mn5")
+
+[node name="GameUI" type="CanvasLayer" parent="." unique_id=284185756]
+
+[node name="GameOverOverlayRect" type="ColorRect" parent="GameUI" unique_id=1641820591]
+visible = false
+offset_right = 1008.0
+offset_bottom = 834.0
+color = Color(0.0627451, 0.101960786, 0.10980392, 0.89411765)
+
+[node name="GameOverLabel" type="Label" parent="GameUI" unique_id=1504652829]
+visible = false
+offset_left = 255.0
+offset_top = 300.0
+offset_right = 743.0
+offset_bottom = 424.0
+theme_override_colors/font_color = Color(0.8888499, 0.30799136, 0.2944505, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.9594403, 0.43340942, 0.5205907, 1)
+theme_override_font_sizes/font_size = 95
+text = "Game Over"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameOverRestartButton" type="Button" parent="GameUI" unique_id=1173898108]
+offset_left = 386.0
+offset_top = 489.0
+offset_right = 631.0
+offset_bottom = 596.0
+theme_override_colors/font_color = Color(0.2784314, 0.92156863, 0.9490196, 1)
+theme_override_colors/font_focus_color = Color(0.2784314, 0.92156863, 0.9490196, 1)
+theme_override_colors/font_pressed_color = Color(0.2784314, 0.92156863, 0.9490196, 1)
+theme_override_colors/font_hover_color = Color(0.6129411, 0.97096413, 0.98640865, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.2784314, 0.92156863, 0.9490196, 1)
+theme_override_font_sizes/font_size = 72
+text = "restart"
+icon_alignment = 1
+
+[connection signal="body_entered" from="FailureDetector" to="." method="_on_failure_detector_body_entered"]
+[connection signal="pressed" from="GameUI/GameOverRestartButton" to="." method="_on_game_over_restart_button_pressed"]

@@ -17,12 +17,20 @@ extends Node2D
 var current_ball_value: int = 1
 var drop_preview: RigidBody2D
 
+#Game State
+var game_over: bool = false
+
+#Game State Signals
+signal game_failed
+
 
 func _ready() -> void:
 	randomize()
 	spawn_starting_balls()
 	select_next_ball()
 	create_drop_preview()
+	#Trigger this function when the game failed signal is emitted
+	game_failed.connect(_on_game_failed)
 	
 func create_drop_preview() -> void:
 	drop_preview = number_ball_scene.instantiate()
@@ -35,18 +43,19 @@ func create_drop_preview() -> void:
 	update_drop_preview()
 	
 func update_drop_preview() -> void:
-	var mouse_position := get_global_mouse_position()
+	if not game_over:
+		var mouse_position := get_global_mouse_position()
 
-	var drop_x := clampf(
-		mouse_position.x,
-		drop_left_limit+drop_preview.ball_radius+9,
-		drop_right_limit-drop_preview.ball_radius-9
-	)
+		var drop_x := clampf(
+			mouse_position.x,
+			drop_left_limit+drop_preview.ball_radius+9,
+			drop_right_limit-drop_preview.ball_radius-9
+		)
 
-	drop_preview.global_position = Vector2(
-		drop_x,
-		drop_height
-	)
+		drop_preview.global_position = Vector2(
+			drop_x,
+			drop_height
+		)
 
 func get_random_power_of_two() -> int:
 	return 1 << randi_range(0, 4)
@@ -147,3 +156,24 @@ func spawn_random_ball() -> void:
 
 	# Update the ball's appearance and collision shape.
 	new_ball.update_ball()
+
+#Game State
+func _on_game_failed() -> void:
+	if game_over:
+		return
+
+	game_over = true
+
+	$GameUI/GameOverLabel.visible = true
+	$GameUI/GameOverOverlayRect.visible = true
+
+	print("Game Over!")
+func _on_failure_detector_body_entered(body: Node2D) -> void:
+	if body is NumberBall:
+		print("starting game failure")
+		game_failed.emit()
+	else:
+		print("body is not a NumberBall")
+		
+func _on_game_over_restart_button_pressed() -> void:
+	get_tree().reload_current_scene()

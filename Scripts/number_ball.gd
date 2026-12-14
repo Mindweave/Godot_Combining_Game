@@ -36,6 +36,9 @@ enum BallColor {
 ### This variable will prevent a ball from participating in multiple merges simultaneously.
 var is_merging: bool = false
 
+### Game State
+var ball_control_active = true
+
 # --------------------------------------------------
 # NODE REFERENCES
 # --------------------------------------------------
@@ -52,8 +55,8 @@ var is_merging: bool = false
 func _ready() -> void:
 	## (removed) For classifying it to merge on contact only with members of this group "number_balls"
 	#add_to_group("number_balls")
-	
 	update_ball()
+	
 
 
 # --------------------------------------------------
