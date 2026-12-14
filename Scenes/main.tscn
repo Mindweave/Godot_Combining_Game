@@ -9,6 +9,9 @@ size = Vector2(20, 600)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hjb8m"]
 size = Vector2(420, 20)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bo1nx"]
+size = Vector2(90, 20)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g2mn5"]
 size = Vector2(1000, 30)
 
@@ -54,6 +57,25 @@ offset_right = 210.0
 offset_bottom = 10.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="BottomWall2" type="CollisionShape2D" parent="Enclosure" unique_id=1503148172]
+position = Vector2(500, 210)
+rotation = 0.017453292
+shape = SubResource("RectangleShape2D_bo1nx")
+
+[node name="BottomWallVisual" type="ColorRect" parent="Enclosure/BottomWall2" unique_id=675812898]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -45.0
+offset_top = -10.0
+offset_right = 45.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.017453292
 
 [node name="FailureDetector" type="Area2D" parent="." unique_id=578631268]
 position = Vector2(500, 800)
