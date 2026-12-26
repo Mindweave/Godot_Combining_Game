@@ -323,7 +323,10 @@ func _on_failure_detector_body_entered(body: Node2D) -> void:
 		print("body is not a NumberBall")
 		
 func _on_game_over_restart_button_pressed() -> void:
-	get_tree().reload_current_scene()
+	if current_score >= target_score:
+		load_next_level()
+	else:
+		get_tree().reload_current_scene()
 	
 func register_ball(ball: Node2D) -> void:
 	if active_balls.has(ball):
