@@ -25,9 +25,13 @@ var dropping_ball: bool = false
 var game_over: bool = false
 var mouse_position : Vector2
 var use_touch_input: bool = false
+var active_balls: Array[Node2D] = []
+var current_score: int = 0
+var target_score: int = 250
 
 #Game State Signals
 signal game_failed
+signal score_changed
 
 
 func _ready() -> void:
@@ -41,7 +45,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(update_enclosure_position)
 	get_viewport().size_changed.connect(update_game_ui_position)
 	
-	
+	update_score_display()
 	spawn_starting_balls()
 	select_next_ball()
 	create_drop_preview()
@@ -101,6 +105,7 @@ func drop_ball() -> void:
 	new_ball.is_preview = false
 
 	add_child(new_ball)
+	register_ball(new_ball)
 
 	new_ball.global_position = drop_preview.global_position
 
@@ -164,6 +169,8 @@ func _on_merge_requested(ball_a: NumberBall, ball_b: NumberBall) -> void:
 	# Remove the original balls.
 	ball_a.queue_free()
 	ball_b.queue_free()
+	unregister_ball(ball_a)
+	unregister_ball(ball_b)
 
 	# Create the replacement ball.
 	var new_ball = number_ball_scene.instantiate()
@@ -176,6 +183,7 @@ func _on_merge_requested(ball_a: NumberBall, ball_b: NumberBall) -> void:
 
 	print("DEBUG _on_merge_requested(): Creating new ball")
 	add_child(new_ball)
+	register_ball(new_ball)
 	print("DEBUG _on_merge_requested(): Created new ball")
 	new_ball.global_position = merge_position
 	
@@ -193,6 +201,7 @@ func spawn_random_ball() -> void:
 
 	# Add the ball to the Main scene.
 	add_child(new_ball)
+	register_ball(new_ball)
 
 	# Give the ball a random starting position.
 	var spawn_x = randf_range(enclosure_x_offset+310.0, enclosure_x_offset+600.0)
@@ -220,6 +229,7 @@ func update_game_ui_position() -> void:
 	var game_over_overlay_rect: ColorRect = $GameUI/GameOverOverlayRect
 	var game_over_label: Label = $GameUI/GameOverLabel
 	var game_over_restart_button: Button = $GameUI/GameOverRestartButton
+	var score_label: Label = $GameUI/ScoreLabel
 	
 	var viewport_size: Vector2 = get_viewport_rect().size
 
@@ -240,6 +250,11 @@ func update_game_ui_position() -> void:
 	game_over_restart_button.global_position = Vector2(
 		(viewport_size.x / 2.0) - (game_over_label.size.x/2),
 		(viewport_size.y / 2.0) + game_over_label.size.y
+	)
+	
+	score_label.global_position = Vector2(
+		(viewport_size.x * 0.8),
+		(viewport_size.y * 0.1)
 	)
 	
 func update_failure_detector() -> void:
@@ -293,3 +308,40 @@ func _on_failure_detector_body_entered(body: Node2D) -> void:
 		
 func _on_game_over_restart_button_pressed() -> void:
 	get_tree().reload_current_scene()
+	
+func register_ball(ball: Node2D) -> void:
+	if active_balls.has(ball):
+		return
+
+	active_balls.append(ball)
+
+	score_changed.emit()
+
+
+func unregister_ball(ball: Node2D) -> void:
+	if not active_balls.has(ball):
+		return
+
+	active_balls.erase(ball)
+
+	score_changed.emit()
+
+
+func recalculate_score() -> void:
+	current_score = 0
+
+	for ball in active_balls:
+		if is_instance_valid(ball):
+			current_score += ball.ball_value
+
+		print("Current Score: ", current_score)
+	update_score_display()
+	#if current_score > target_score:
+	#	game_failed.emit()
+	
+func update_score_display() -> void:
+	var score_label: Label = $GameUI/ScoreLabel
+	score_label.text = "Score: %d / %d" % [
+		current_score,
+		target_score
+	]

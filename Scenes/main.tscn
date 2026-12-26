@@ -120,5 +120,16 @@ theme_override_font_sizes/font_size = 72
 text = "restart"
 icon_alignment = 1
 
+[node name="ScoreLabel" type="Label" parent="GameUI" unique_id=1412036890]
+offset_left = 739.0
+offset_top = 675.0
+offset_right = 779.0
+offset_bottom = 698.0
+theme_override_font_sizes/font_size = 32
+text = "Starting text"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[connection signal="score_changed" from="." to="." method="recalculate_score"]
 [connection signal="body_entered" from="FailureDetector" to="." method="_on_failure_detector_body_entered"]
 [connection signal="pressed" from="GameUI/GameOverRestartButton" to="." method="_on_game_over_restart_button_pressed"]
