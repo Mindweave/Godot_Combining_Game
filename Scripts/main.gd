@@ -305,9 +305,14 @@ func update_failure_detector() -> void:
 
 #Game State
 func _on_game_failed() -> void:
+	if current_score >= target_score:
+		#still got high enough score
+		load_next_level()
+		return
+		
 	if game_over:
 		return
-
+		
 	game_over = true
 
 	$GameUI/GameOverLabel.visible = true
@@ -323,10 +328,7 @@ func _on_failure_detector_body_entered(body: Node2D) -> void:
 		print("body is not a NumberBall")
 		
 func _on_game_over_restart_button_pressed() -> void:
-	if current_score >= target_score:
-		load_next_level()
-	else:
-		get_tree().reload_current_scene()
+	get_tree().reload_current_scene()
 	
 func register_ball(ball: Node2D) -> void:
 	if active_balls.has(ball):
@@ -418,6 +420,7 @@ func load_next_level() -> void:
 	# Check whether another level exists.
 	if next_index >= level_scenes.size():
 		print("No more levels available.")
+		load_level(0)
 		return
 
 	# Load the next level.
