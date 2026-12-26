@@ -16,6 +16,11 @@ extends Node2D
 var enclosure_x_offset = 0
 var enclosure_y_offset = 0
 
+#Level configuration
+@export var level_scenes: Array[PackedScene]
+@onready var level_container: Node2D = $LevelContainer
+var current_level: Node2D
+
 # For generating the preview ball to drop
 var current_ball_value: int = 1
 var drop_preview: RigidBody2D
@@ -37,6 +42,9 @@ signal score_changed
 func _ready() -> void:
 	randomize()
 	use_touch_input = DisplayServer.is_touchscreen_available()
+	#Setup current level
+	load_level(0)
+	
 	#Trigger this at the start and when game dimensions change
 	update_failure_detector()
 	update_game_ui_position()
@@ -219,7 +227,7 @@ func update_enclosure_position() -> void:
 	enclosure_x_offset = (viewport_size.x / 2.0) - 400
 	enclosure_y_offset = (viewport_size.y /2) - 400
 
-	enclosure_object.global_position = Vector2(
+	level_container.global_position = Vector2(
 		enclosure_x_offset,
 		enclosure_y_offset
 	)
@@ -230,6 +238,7 @@ func update_game_ui_position() -> void:
 	var game_over_label: Label = $GameUI/GameOverLabel
 	var game_over_restart_button: Button = $GameUI/GameOverRestartButton
 	var score_label: Label = $GameUI/ScoreLabel
+	var next_level_button: Button = $GameUI/NextLevelButton
 	
 	var viewport_size: Vector2 = get_viewport_rect().size
 
@@ -256,6 +265,13 @@ func update_game_ui_position() -> void:
 		(viewport_size.x * 0.8),
 		(viewport_size.y * 0.1)
 	)
+	
+	next_level_button.global_position = Vector2(
+		(viewport_size.x * 0.8),
+		(viewport_size.y * 0.9)
+	)
+	
+	
 	
 func update_failure_detector() -> void:
 	print("Updating failure detector...")
@@ -336,8 +352,10 @@ func recalculate_score() -> void:
 
 		print("Current Score: ", current_score)
 	update_score_display()
-	#if current_score > target_score:
+	if current_score >= target_score:
 	#	game_failed.emit()
+		var next_level_button = $GameUI/NextLevelButton
+		next_level_button.visible = true
 	
 func update_score_display() -> void:
 	var score_label: Label = $GameUI/ScoreLabel
@@ -345,3 +363,61 @@ func update_score_display() -> void:
 		current_score,
 		target_score
 	]
+
+func load_level(level_index: int) -> void:
+
+	# Remove the previous level if one exists.
+	if current_level != null:
+		current_level.queue_free()
+
+	# Make sure the requested level exists.
+	if level_index < 0 or level_index >= level_scenes.size():
+		push_error("Invalid level index: " + str(level_index))
+		return
+
+	# Instantiate the selected level.
+	current_level = level_scenes[level_index].instantiate()
+
+	# Add the level to the scene.
+	level_container.add_child(current_level)
+
+	# Retrieve the target score from the level.
+	target_score = current_level.target_score
+	
+
+func load_next_level() -> void:
+	print("Load Next Level...")
+	# Remove current balls
+	for i in range(active_balls.size()):
+		#unregister_ball(ball)
+		active_balls[i].queue_free()
+		
+	active_balls = []
+	recalculate_score()
+	
+	# Find the current level's position in the array.
+	var current_index: int = -1
+
+	for i in range(level_scenes.size()):
+		if level_scenes[i].resource_path == current_level.scene_file_path:
+			current_index = i
+			break
+
+	# Check whether the current level was found.
+	if current_index == -1:
+		push_error("Current level was not found in level_scenes.")
+		load_level(0)
+		return
+
+	# Calculate the next level's index.
+	var next_index: int = current_index + 1
+
+	# Check whether another level exists.
+	if next_index >= level_scenes.size():
+		print("No more levels available.")
+		return
+
+	# Load the next level.
+	load_level(next_index)
+	var next_level_button = $GameUI/NextLevelButton
+	next_level_button.visible = false

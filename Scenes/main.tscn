@@ -2,15 +2,9 @@
 
 [ext_resource type="Script" uid="uid://dho2ika1monsi" path="res://Scripts/main.gd" id="1_jjgbg"]
 [ext_resource type="PackedScene" uid="uid://1jdfa2negm82" path="res://Scenes/number_ball.tscn" id="2_bo1nx"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lfxu0"]
-size = Vector2(20, 600)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hjb8m"]
-size = Vector2(420, 20)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bo1nx"]
-size = Vector2(90, 20)
+[ext_resource type="PackedScene" uid="uid://bg6wpcumrfvx5" path="res://Scenes/Levels/level_01.tscn" id="3_8gbba"]
+[ext_resource type="PackedScene" uid="uid://soeqqu8s6oas" path="res://Scenes/Levels/level_00.tscn" id="3_kry3j"]
+[ext_resource type="PackedScene" uid="uid://cinfkqjbb8q5d" path="res://Scenes/Levels/level_02.tscn" id="5_21xkr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g2mn5"]
 size = Vector2(1000, 30)
@@ -18,64 +12,9 @@ size = Vector2(1000, 30)
 [node name="Main" type="Node2D" unique_id=1726600713]
 script = ExtResource("1_jjgbg")
 number_ball_scene = ExtResource("2_bo1nx")
+level_scenes = Array[PackedScene]([ExtResource("3_kry3j"), ExtResource("3_8gbba"), ExtResource("5_21xkr")])
 
-[node name="Enclosure" type="StaticBody2D" parent="." unique_id=1487307857]
-
-[node name="LeftWall" type="CollisionShape2D" parent="Enclosure" unique_id=679717119]
-position = Vector2(300, 400)
-shape = SubResource("RectangleShape2D_lfxu0")
-
-[node name="LeftWallVisual" type="ColorRect" parent="Enclosure/LeftWall" unique_id=371141923]
-offset_left = -10.0
-offset_top = -300.0
-offset_right = 10.0
-offset_bottom = 300.0
-
-[node name="RightWall" type="CollisionShape2D" parent="Enclosure" unique_id=617002220]
-position = Vector2(700, 400)
-shape = SubResource("RectangleShape2D_lfxu0")
-
-[node name="RightWallVisual" type="ColorRect" parent="Enclosure/RightWall" unique_id=1588228146]
-offset_left = -10.0
-offset_top = -300.0
-offset_right = 10.0
-offset_bottom = 300.0
-
-[node name="BottomWall" type="CollisionShape2D" parent="Enclosure" unique_id=1160555851]
-position = Vector2(500, 700)
-shape = SubResource("RectangleShape2D_hjb8m")
-
-[node name="BottomWallVisual" type="ColorRect" parent="Enclosure/BottomWall" unique_id=441472571]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -210.0
-offset_top = -10.0
-offset_right = 210.0
-offset_bottom = 10.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="BottomWall2" type="CollisionShape2D" parent="Enclosure" unique_id=1503148172]
-position = Vector2(500, 210)
-rotation = 0.017453292
-shape = SubResource("RectangleShape2D_bo1nx")
-
-[node name="BottomWallVisual" type="ColorRect" parent="Enclosure/BottomWall2" unique_id=675812898]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -45.0
-offset_top = -10.0
-offset_right = 45.0
-offset_bottom = 10.0
-grow_horizontal = 2
-grow_vertical = 2
-rotation = 0.017453292
+[node name="LevelContainer" type="Node2D" parent="." unique_id=1184144536]
 
 [node name="FailureDetector" type="Area2D" parent="." unique_id=578631268]
 position = Vector2(500, 800)
@@ -130,6 +69,13 @@ text = "Starting text"
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="NextLevelButton" type="Button" parent="GameUI" unique_id=1892354669]
+visible = false
+offset_right = 8.0
+offset_bottom = 8.0
+text = "Next Level"
+
 [connection signal="score_changed" from="." to="." method="recalculate_score"]
 [connection signal="body_entered" from="FailureDetector" to="." method="_on_failure_detector_body_entered"]
 [connection signal="pressed" from="GameUI/GameOverRestartButton" to="." method="_on_game_over_restart_button_pressed"]
+[connection signal="pressed" from="GameUI/NextLevelButton" to="." method="load_next_level"]
